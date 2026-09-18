@@ -9,6 +9,9 @@ package com.safelink.safelink_limpopo.controller;
  * @author matha
  */
 
+import com.safelink.safelink_limpopo.dto.IncidentResponse;
+import java.util.stream.Collectors;
+import com.safelink.safelink_limpopo.dto.IncidentRequest;
 import com.safelink.safelink_limpopo.entity.Incident;
 import com.safelink.safelink_limpopo.repository.IncidentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,24 +30,35 @@ public class IncidentController {
 
     // GET all incidents
     @GetMapping
-    public List<Incident> getAllIncidents() {
-        return incidentRepository.findAll();
-    }
+public List<IncidentResponse> getAllIncidents() {
+    return incidentRepository.findAll()
+            .stream()
+            .map(IncidentResponse::new)
+            .collect(Collectors.toList());
+}
 
-    // GET a single incident by id
-    @GetMapping("/{id}")
-    public ResponseEntity<Incident> getIncidentById(@PathVariable Long id) {
-        Optional<Incident> incident = incidentRepository.findById(id);
-        return incident.map(ResponseEntity::ok)
-                        .orElse(ResponseEntity.notFound().build());
-    }
+//GET a single incident by id
+@GetMapping("/{id}")
+public ResponseEntity<IncidentResponse> getIncidentById(@PathVariable Long id) {
+    return incidentRepository.findById(id)
+            .map(incident -> ResponseEntity.ok(new IncidentResponse(incident)))
+            .orElse(ResponseEntity.notFound().build());
+}
 
     // POST create a new incident
-    @PostMapping
-    public Incident createIncident(@RequestBody Incident incident) {
-        return incidentRepository.save(incident);
+   @PostMapping
+    public IncidentResponse createIncident(@RequestBody IncidentRequest request) {
+    Incident incident = new Incident();
+    incident.setIncidentType(request.getIncidentType());
+    incident.setDescription(request.getDescription());
+
+    if (request.getLatitude() != null && request.getLongitude() != null) {
+        incident.setCoordinates(request.getLatitude(), request.getLongitude());
     }
-    
+
+    Incident saved = incidentRepository.save(incident);
+    return new IncidentResponse(saved);
+}
     // DELETE an incident
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteIncident(@PathVariable Long id) {

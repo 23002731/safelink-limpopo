@@ -1,5 +1,7 @@
 package com.safelink.safelink_limpopo.entity;
 
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.Coordinate;
 import jakarta.persistence.*;
 import org.locationtech.jts.geom.Point;
 import java.time.LocalDateTime;
@@ -34,6 +36,14 @@ public class Incident {
         this.dateTimeReported = LocalDateTime.now();
         this.status = IncidentStatus.PENDING;
     }
+    
+    public void setCoordinates(double latitude, double longitude) {
+    GeometryFactory geometryFactory = new GeometryFactory();
+    Coordinate coordinate = new Coordinate(longitude, latitude); // note: x=longitude, y=latitude
+    Point point = geometryFactory.createPoint(coordinate);
+    point.setSRID(4326);
+    this.location = point;
+}
 
     // Getters and Setters
     public Long getId() {
