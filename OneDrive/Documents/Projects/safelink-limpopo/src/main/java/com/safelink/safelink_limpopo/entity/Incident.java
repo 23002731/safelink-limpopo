@@ -1,0 +1,86 @@
+package com.safelink.safelink_limpopo.entity;
+
+import jakarta.persistence.*;
+import org.locationtech.jts.geom.Point;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "incidents")
+public class Incident {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private IncidentType incidentType;
+
+    @Column(nullable = false, length = 2000)
+    private String description;
+
+    @Column(columnDefinition = "geometry(Point,4326)")
+    private Point location;
+
+    @Column(nullable = false)
+    private LocalDateTime dateTimeReported;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private IncidentStatus status;
+
+    // Constructors
+    public Incident() {
+        this.dateTimeReported = LocalDateTime.now();
+        this.status = IncidentStatus.PENDING;
+    }
+
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public IncidentType getIncidentType() {
+        return incidentType;
+    }
+
+    public void setIncidentType(IncidentType incidentType) {
+        this.incidentType = incidentType;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Point getLocation() {
+        return location;
+    }
+
+    public void setLocation(Point location) {
+        this.location = location;
+    }
+
+    public LocalDateTime getDateTimeReported() {
+        return dateTimeReported;
+    }
+
+    public void setDateTimeReported(LocalDateTime dateTimeReported) {
+        this.dateTimeReported = dateTimeReported;
+    }
+
+    public IncidentStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(IncidentStatus status) {
+        this.status = status;
+    }
+}
