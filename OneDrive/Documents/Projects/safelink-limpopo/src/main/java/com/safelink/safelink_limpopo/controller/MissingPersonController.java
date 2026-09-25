@@ -9,6 +9,7 @@ package com.safelink.safelink_limpopo.controller;
  * @author matha
  */
 
+import jakarta.validation.Valid;
 import com.safelink.safelink_limpopo.dto.MissingPersonRequest;
 import com.safelink.safelink_limpopo.dto.MissingPersonResponse;
 import com.safelink.safelink_limpopo.entity.MissingPersonCase;
@@ -45,7 +46,7 @@ public class MissingPersonController {
     }
     
     @PostMapping
-    public MissingPersonResponse createCase(@RequestBody MissingPersonRequest request) {
+    public MissingPersonResponse createCase(@Valid @RequestBody MissingPersonRequest request) {
         MissingPersonCase missingPersonCase = new MissingPersonCase();
         missingPersonCase.setFullName(request.getFullName());
         missingPersonCase.setAge(request.getAge());

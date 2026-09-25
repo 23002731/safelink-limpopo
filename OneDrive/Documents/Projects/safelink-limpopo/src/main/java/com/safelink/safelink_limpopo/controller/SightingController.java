@@ -8,7 +8,7 @@ package com.safelink.safelink_limpopo.controller;
  *
  * @author matha
  */
-
+import jakarta.validation.Valid;
 import com.safelink.safelink_limpopo.dto.SightingRequest;
 import com.safelink.safelink_limpopo.dto.SightingResponse;
 import com.safelink.safelink_limpopo.entity.MissingPersonCase;
@@ -49,7 +49,7 @@ public class SightingController {
     
     
      @PostMapping
-    public ResponseEntity<SightingResponse> reportSighting(@PathVariable Long caseId, @RequestBody SightingRequest request) {
+    public ResponseEntity<SightingResponse> reportSighting(@PathVariable Long caseId,@Valid @RequestBody SightingRequest request) {
         MissingPersonCase missingPersonCase = missingPersonCaseRepository.findById(caseId).orElse(null);
         if (missingPersonCase == null) {
             return ResponseEntity.notFound().build();

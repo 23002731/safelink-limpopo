@@ -9,6 +9,7 @@ package com.safelink.safelink_limpopo.controller;
  * @author matha
  */
 
+import jakarta.validation.Valid;
 import com.safelink.safelink_limpopo.dto.IncidentResponse;
 import java.util.stream.Collectors;
 import com.safelink.safelink_limpopo.dto.IncidentRequest;
@@ -23,6 +24,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/incidents")
+
 public class IncidentController {
     
     @Autowired
@@ -47,7 +49,7 @@ public ResponseEntity<IncidentResponse> getIncidentById(@PathVariable Long id) {
 
     // POST create a new incident
    @PostMapping
-    public IncidentResponse createIncident(@RequestBody IncidentRequest request) {
+    public IncidentResponse createIncident(@Valid @RequestBody IncidentRequest request) {
     Incident incident = new Incident();
     incident.setIncidentType(request.getIncidentType());
     incident.setDescription(request.getDescription());
