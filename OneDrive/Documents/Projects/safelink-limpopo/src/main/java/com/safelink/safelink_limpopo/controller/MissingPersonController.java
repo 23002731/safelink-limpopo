@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/api/missing-persons")
@@ -60,4 +61,16 @@ public class MissingPersonController {
         MissingPersonCase saved = missingPersonCaseRepository.save(missingPersonCase);
         return new MissingPersonResponse(saved);
     }
+    
+    @PatchMapping("/{id}/status")
+@PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+public ResponseEntity<MissingPersonResponse> updateStatus(@PathVariable Long id, @RequestParam com.safelink.safelink_limpopo.entity.MissingPersonStatus status) {
+    return missingPersonCaseRepository.findById(id)
+            .map(c -> {
+                c.setStatus(status);
+                MissingPersonCase saved = missingPersonCaseRepository.save(c);
+                return ResponseEntity.ok(new MissingPersonResponse(saved));
+            })
+            .orElse(ResponseEntity.notFound().build());
+}
 }

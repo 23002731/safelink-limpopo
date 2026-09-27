@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/api/incidents")
@@ -70,4 +71,16 @@ public ResponseEntity<IncidentResponse> getIncidentById(@PathVariable Long id) {
         incidentRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+    
+    @PatchMapping("/{id}/status")
+@PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+public ResponseEntity<IncidentResponse> updateStatus(@PathVariable Long id, @RequestParam com.safelink.safelink_limpopo.entity.IncidentStatus status) {
+    return incidentRepository.findById(id)
+            .map(incident -> {
+                incident.setStatus(status);
+                Incident saved = incidentRepository.save(incident);
+                return ResponseEntity.ok(new IncidentResponse(saved));
+            })
+            .orElse(ResponseEntity.notFound().build());
+}
 }
