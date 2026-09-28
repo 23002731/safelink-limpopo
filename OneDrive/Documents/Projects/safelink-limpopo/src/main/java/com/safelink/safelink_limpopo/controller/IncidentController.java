@@ -54,6 +54,7 @@ public ResponseEntity<IncidentResponse> getIncidentById(@PathVariable Long id) {
     Incident incident = new Incident();
     incident.setIncidentType(request.getIncidentType());
     incident.setDescription(request.getDescription());
+    incident.setLocationText(request.getLocationText().trim());
 
     if (request.getLatitude() != null && request.getLongitude() != null) {
         incident.setCoordinates(request.getLatitude(), request.getLongitude());

@@ -58,6 +58,7 @@ public class SightingController {
         Sighting sighting = new Sighting();
         sighting.setMissingPersonCase(missingPersonCase);
         sighting.setDescription(request.getDescription());
+        sighting.setLocationText(request.getLocationText().trim());
         sighting.setSightingDateTime(LocalDateTime.parse(request.getSightingDateTime()));
 
         if (request.getLatitude() != null && request.getLongitude() != null) {

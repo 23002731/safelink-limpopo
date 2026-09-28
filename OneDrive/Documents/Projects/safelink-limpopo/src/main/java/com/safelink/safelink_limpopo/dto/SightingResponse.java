@@ -16,6 +16,7 @@ public class SightingResponse {
      private Long id;
     private Long missingPersonCaseId;
     private String description;
+    private String locationText;
     private Double latitude;
     private Double longitude;
     private LocalDateTime sightingDateTime;
@@ -25,6 +26,7 @@ public class SightingResponse {
         this.id = s.getId();
         this.missingPersonCaseId = s.getMissingPersonCase().getId();
         this.description = s.getDescription();
+        this.locationText = s.getLocationText();
         this.sightingDateTime = s.getSightingDateTime();
         this.dateReported = s.getDateReported();
          if (s.getSightingLocation() != null) {
@@ -36,6 +38,7 @@ public class SightingResponse {
     public Long getId() { return id; }
     public Long getMissingPersonCaseId() { return missingPersonCaseId; }
     public String getDescription() { return description; }
+    public String getLocationText() { return locationText; }
     public Double getLatitude() { return latitude; }
     public Double getLongitude() { return longitude; }
     public LocalDateTime getSightingDateTime() { return sightingDateTime; }

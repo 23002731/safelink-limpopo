@@ -31,6 +31,11 @@ public class MissingPersonCase {
 
     @Column(length = 2000)
     private String description;
+
+    // The place in words ("Village, area or landmark"). NULLABLE on purpose: rows saved before
+    // this column existed have no text, and ddl-auto=update cannot add a NOT NULL column to a table with rows.
+    @Column(length = 200)
+    private String lastSeenPlace;
     
     @Column(columnDefinition = "geometry(Point,4326)")
     private Point lastSeenLocation;
@@ -69,6 +74,9 @@ public class MissingPersonCase {
     
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getLastSeenPlace() { return lastSeenPlace; }
+    public void setLastSeenPlace(String lastSeenPlace) { this.lastSeenPlace = lastSeenPlace; }
 
     public Point getLastSeenLocation() { return lastSeenLocation; }
     public void setLastSeenLocation(Point lastSeenLocation) { this.lastSeenLocation = lastSeenLocation; }

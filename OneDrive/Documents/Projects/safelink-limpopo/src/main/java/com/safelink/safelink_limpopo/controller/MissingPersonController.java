@@ -52,6 +52,7 @@ public class MissingPersonController {
         missingPersonCase.setFullName(request.getFullName());
         missingPersonCase.setAge(request.getAge());
         missingPersonCase.setDescription(request.getDescription());
+        missingPersonCase.setLastSeenPlace(request.getLastSeenPlace().trim());
         missingPersonCase.setLastSeenDateTime(LocalDateTime.parse(request.getLastSeenDateTime()));
 
         if (request.getLastSeenLatitude() != null && request.getLastSeenLongitude() != null) {

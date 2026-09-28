@@ -19,6 +19,7 @@ public class MissingPersonResponse {
     private String fullName;
     private Integer age;
     private String description;
+    private String lastSeenPlace;
     private Double lastSeenLatitude;
     private Double lastSeenLongitude;
     private LocalDateTime lastSeenDateTime;
@@ -30,6 +31,7 @@ public class MissingPersonResponse {
         this.fullName = c.getFullName();
         this.age = c.getAge();
         this.description = c.getDescription();
+        this.lastSeenPlace = c.getLastSeenPlace();
         this.lastSeenDateTime = c.getLastSeenDateTime();
         this.status = c.getStatus();
         this.dateReported = c.getDateReported();
@@ -43,6 +45,7 @@ public class MissingPersonResponse {
     public String getFullName() { return fullName; }
     public Integer getAge() { return age; }
     public String getDescription() { return description; }
+    public String getLastSeenPlace() { return lastSeenPlace; }
     public Double getLastSeenLatitude() { return lastSeenLatitude; }
     public Double getLastSeenLongitude() { return lastSeenLongitude; }
     public LocalDateTime getLastSeenDateTime() { return lastSeenDateTime; }

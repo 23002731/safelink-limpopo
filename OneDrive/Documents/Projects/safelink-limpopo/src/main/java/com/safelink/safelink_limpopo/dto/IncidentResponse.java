@@ -19,6 +19,7 @@ public class IncidentResponse {
     private Long id;
     private IncidentType incidentType;
     private String description;
+    private String locationText;
     private Double latitude;
     private Double longitude;
     private LocalDateTime dateTimeReported;
@@ -28,6 +29,7 @@ public class IncidentResponse {
         this.id = incident.getId();
         this.incidentType = incident.getIncidentType();
         this.description = incident.getDescription();
+        this.locationText = incident.getLocationText();
         this.dateTimeReported = incident.getDateTimeReported();
         this.status = incident.getStatus();
         if (incident.getLocation() != null) {
@@ -39,6 +41,7 @@ public class IncidentResponse {
     public Long getId() { return id; }
     public IncidentType getIncidentType() { return incidentType; }
     public String getDescription() { return description; }
+    public String getLocationText() { return locationText; }
     public Double getLatitude() { return latitude; }
     public Double getLongitude() { return longitude; }
     public LocalDateTime getDateTimeReported() { return dateTimeReported; }

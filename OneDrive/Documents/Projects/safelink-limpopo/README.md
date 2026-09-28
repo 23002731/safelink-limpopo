@@ -40,6 +40,20 @@ An email verification link is valid for **24 hours**, a reset link for **30 minu
 | POST | `/api/auth/forgot-password` | Ask for a reset link (`{"email": "..."}`) |
 | POST | `/api/auth/reset-password` | Choose a new password |
 
+## Places and map pins
+
+Incidents, missing persons and sightings are located in two ways:
+
+* **A place in words (required for a new report):** `locationText` on incidents and sightings, `lastSeenPlace`
+  on missing persons (up to 200 characters, "Village, area or landmark"). It is returned by the API and shown
+  in the popups and cards.
+* **A map pin (optional):** `latitude` and `longitude` (`lastSeenLatitude` / `lastSeenLongitude` for missing persons).
+  If given, it must be inside Limpopo (`validation/LimpopoBounds.java`), otherwise the API answers `400`.
+  A report with text but no pin is saved as it is.
+
+The new columns (`location_text`, `last_seen_place`) are **nullable**, so reports saved before this change still work
+(their text is `null`).
+
 ## Trusted contacts and SOS
 
 **Safety rule:** SOS emails the user's **trusted contacts only**. It never contacts the police or an

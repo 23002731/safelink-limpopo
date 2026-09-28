@@ -31,6 +31,11 @@ public class Sighting {
     @Column(length = 2000)
     private String description;
 
+    // The place in words ("Village, area or landmark"). NULLABLE on purpose: rows saved before
+    // this column existed have no text, and ddl-auto=update cannot add a NOT NULL column to a table with rows.
+    @Column(length = 200)
+    private String locationText;
+
     @Column(columnDefinition = "geometry(Point,4326)")
     private Point sightingLocation;
 
@@ -60,6 +65,9 @@ public class Sighting {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getLocationText() { return locationText; }
+    public void setLocationText(String locationText) { this.locationText = locationText; }
 
     public Point getSightingLocation() { return sightingLocation; }
     public void setSightingLocation(Point sightingLocation) { this.sightingLocation = sightingLocation; }

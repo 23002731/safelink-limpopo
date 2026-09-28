@@ -5,6 +5,7 @@
 package com.safelink.safelink_limpopo.dto;
 import com.safelink.safelink_limpopo.entity.IncidentType;
 import jakarta.validation.constraints.*;
+import com.safelink.safelink_limpopo.validation.LimpopoBounds;
 
 
 /**
@@ -19,11 +20,16 @@ public class IncidentRequest{
     @Size(min = 10, max = 2000, message = "Description must be between 10 and 2000 characters")
     private String description;
 
-    @DecimalMin(value = "-90.0", message = "Latitude must be between -90 and 90")
-    @DecimalMax(value = "90.0", message = "Latitude must be between -90 and 90")
+    // The place in words. It is required for a new report; the map pin (latitude/longitude) stays optional.
+    @NotBlank(message = "Village, area or landmark is required")
+    @Size(max = 200, message = "Village, area or landmark must be 200 characters or fewer")
+    private String locationText;
+
+    @DecimalMin(value = LimpopoBounds.MIN_LATITUDE, message = LimpopoBounds.MESSAGE)
+    @DecimalMax(value = LimpopoBounds.MAX_LATITUDE, message = LimpopoBounds.MESSAGE)
     private Double latitude;
-    @DecimalMin(value = "-180.0", message = "Longitude must be between -180 and 180")
-    @DecimalMax(value = "180.0", message = "Longitude must be between -180 and 180")
+    @DecimalMin(value = LimpopoBounds.MIN_LONGITUDE, message = LimpopoBounds.MESSAGE)
+    @DecimalMax(value = LimpopoBounds.MAX_LONGITUDE, message = LimpopoBounds.MESSAGE)
     private Double longitude;
 
     public IncidentType getIncidentType() { return incidentType; }
@@ -31,6 +37,9 @@ public class IncidentRequest{
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getLocationText() { return locationText; }
+    public void setLocationText(String locationText) { this.locationText = locationText; }
 
     public Double getLatitude() { return latitude; }
     public void setLatitude(Double latitude) { this.latitude = latitude; }
