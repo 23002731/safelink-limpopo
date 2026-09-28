@@ -14,6 +14,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -46,9 +47,11 @@ public class SecurityConfig {
     }
     
     @Bean
-public CorsConfigurationSource corsConfigurationSource() {
+public CorsConfigurationSource corsConfigurationSource(
+        // Comma separated list from the CORS_ORIGINS environment variable (see application.properties)
+        @Value("${app.cors.allowed-origins}") List<String> allowedOrigins) {
     CorsConfiguration configuration = new CorsConfiguration();
-    configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+    configuration.setAllowedOrigins(allowedOrigins);
     configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
     configuration.setAllowedHeaders(List.of("*"));
     configuration.setAllowCredentials(true);
@@ -78,6 +81,11 @@ public CorsConfigurationSource corsConfigurationSource() {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
+                // Health check for the hosting platform (no data, no login)
+                .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                // Only an ADMIN may delete incidents, missing person cases and sightings
+                // (sightings live under /api/missing-persons/...). Checked here on the server.
+                .requestMatchers(HttpMethod.DELETE, "/api/incidents/**", "/api/missing-persons/**").hasRole("ADMIN")
                 // A trusted contact removes themselves from the link in their email (no account, no login)
                 .requestMatchers(HttpMethod.POST, "/api/contacts/remove-me").permitAll()
                 // "My reports" needs a login. This rule must stay ABOVE the public GET rules below.

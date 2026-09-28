@@ -156,3 +156,52 @@ Windows (search "Edit environment variables for your account"), then restart Net
 
 Never commit these values. The automated tests replace the email service with a mock, so
 running the tests never sends a real email, even if these variables are set.
+
+## Deploy
+
+> **Student project demo.** `ddl-auto=update` (below) and the open sign-up are for a demo only.
+> Do not put real personal details in a deployed copy.
+
+### Environment variables
+Every setting is read from an environment variable. If it is not set, a default for **local development**
+is used (see `src/main/resources/application.properties`). No real password or secret is stored in the code.
+
+| Variable | Meaning | Local default |
+|----------|---------|---------------|
+| `DB_URL` | JDBC address of PostgreSQL. For a hosted database end it with `?sslmode=require` | `jdbc:postgresql://localhost:5432/safelink` |
+| `DB_USERNAME` | Database user | `postgres` |
+| `DB_PASSWORD` | Database password | `postgres` (set your own for local development) |
+| `JWT_SECRET` | Key that signs login tokens, **at least 32 characters**. Use a long random text | a dev-only text |
+| `CORS_ORIGINS` | Websites allowed to call the API, separated by commas, e.g. `https://my-app.netlify.app,http://localhost:5173` | `http://localhost:5173` |
+| `APP_BASE_URL` | Address of the frontend, used in email links | `http://localhost:5173` |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Email (see "Email settings" above). Without `MAIL_HOST` no email is sent | empty |
+| `DDL_AUTO` | Hibernate `ddl-auto` value | `update` |
+| `PORT` | Port the server listens on (hosts set this for you) | `8080` |
+| `SAFELINK_DEV_SHOW_LINKS` | Development only: `true` writes the email links to the log when there is no mail server. **Keep it `false` when deployed**, a link contains a secret token | `false` |
+
+Local development: set `DB_PASSWORD` to your own PostgreSQL password before running or testing
+(PowerShell: `$env:DB_PASSWORD = "your-password"`, or set it in Windows environment variables).
+
+### PostGIS
+The database must have the PostGIS extension. Run this once on the (empty) database, before the first start:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis;
+```
+
+### `ddl-auto=update` is for demo only
+With `DDL_AUTO=update` Hibernate creates and changes the tables by itself when the app starts. That is handy
+for a demo, but a real system should use reviewed database migrations (for example Flyway) and `DDL_AUTO=validate`.
+
+### Docker and health check
+```
+docker build -t safelink-limpopo .
+docker run -p 8080:8080 -e DB_URL=... -e DB_USERNAME=... -e DB_PASSWORD=... -e JWT_SECRET=... -e CORS_ORIGINS=... safelink-limpopo
+```
+The image is built in two stages (JDK builds the jar, a small JRE runs it) and starts Java with
+`-XX:MaxRAMPercentage=70`, so it fits in a 512 MB container. `GET /api/health` is public and answers
+`{"status":"UP"}`; use it as the health check path of your host.
+
+### Who may delete
+Deleting incidents, missing person cases and sightings (`DELETE` on `/api/incidents/**` and
+`/api/missing-persons/**`) is **ADMIN only**. This is enforced on the server in `SecurityConfig`, not only by hiding buttons.

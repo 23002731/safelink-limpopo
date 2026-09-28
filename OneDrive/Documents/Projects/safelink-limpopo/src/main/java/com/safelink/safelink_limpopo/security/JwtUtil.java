@@ -24,10 +24,14 @@ import java.nio.charset.StandardCharsets;
 @Component
 public class JwtUtil {
 
-    // In a real production system this key would come from an environment variable, not be hardcoded.
+    // The key comes from the JWT_SECRET environment variable (see application.properties). It is never printed.
     private final SecretKey secretKey;
 
 public JwtUtil(@Value("${jwt.secret}") String secret) {
+    // HS256 needs a long key. Stop at start-up with a clear message instead of failing later.
+    if (secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+        throw new IllegalStateException("JWT_SECRET must be at least 32 characters long");
+    }
     this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
 }
 

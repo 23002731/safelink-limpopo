@@ -39,6 +39,10 @@ public class EmailService {
     @Value("${app.mail.from:}")
     private String from;
 
+    // Development only, false by default: may the log show the email links? (see application.properties)
+    @Value("${safelink.dev.show-links:false}")
+    private boolean showLinks;
+
     @Async
     public void sendVerificationEmail(String toEmail, String username, String rawToken) {
         String link = link("/verify-email", rawToken);
@@ -128,8 +132,13 @@ public class EmailService {
         // A name typed by a user ends up in some subjects: never let it add extra email headers
         subject = subject.replaceAll("[\\r\\n]+", " ");
         if (mailSender == null) {
-            // Development mode: no mail server configured. (Only the link is logged - never a password.)
-            log.info("DEV ONLY - would be emailed to {}: \"{}\" -> {}", to, subject, link);
+            // Development mode: no mail server configured. The link holds a secret token, so it is
+            // only logged when safelink.dev.show-links is true. A password is never logged.
+            if (showLinks) {
+                log.info("DEV ONLY - would be emailed to {}: \"{}\" -> {}", to, subject, link);
+            } else {
+                log.info("DEV ONLY - no mail server set, email \"{}\" was not sent (link hidden)", subject);
+            }
             return true;
         }
         try {

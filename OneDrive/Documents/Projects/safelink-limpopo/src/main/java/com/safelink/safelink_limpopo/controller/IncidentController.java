@@ -88,8 +88,9 @@ public ResponseEntity<IncidentResponse> getIncidentById(@PathVariable Long id) {
     Incident saved = incidentRepository.save(incident);
     return new IncidentResponse(saved);
 }
-    // DELETE an incident
+    // DELETE an incident (ADMIN only: SecurityConfig checks the address, @PreAuthorize checks again here)
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteIncident(@PathVariable Long id) {
         if (!incidentRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
