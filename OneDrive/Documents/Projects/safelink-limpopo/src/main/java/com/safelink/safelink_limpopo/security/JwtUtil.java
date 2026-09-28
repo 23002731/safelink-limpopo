@@ -17,12 +17,19 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.function.Function;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import java.nio.charset.StandardCharsets;
 
 @Component
 public class JwtUtil {
 
     // In a real production system this key would come from an environment variable, not be hardcoded.
-    private final SecretKey secretKey = Jwts.SIG.HS256.key().build();
+    private final SecretKey secretKey;
+
+public JwtUtil(@Value("${jwt.secret}") String secret) {
+    this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+}
 
     private static final long EXPIRATION_TIME_MS = 1000 * 60 * 60 * 10; // 10 hours
 
