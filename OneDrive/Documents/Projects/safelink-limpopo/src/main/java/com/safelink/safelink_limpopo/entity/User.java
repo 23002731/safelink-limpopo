@@ -36,7 +36,14 @@ public class User {
 
     @Column(nullable = false)
     private LocalDateTime dateRegistered;
-    
+
+    // Has the user clicked the link in the verification email?
+    // The database default is TRUE on purpose: when Hibernate adds this column to the
+    // existing app_users table, every EXISTING user becomes verified (nobody is locked out).
+    // New users are saved with an explicit false (the Java default below), so they must verify.
+    @Column(name = "email_verified", nullable = false, columnDefinition = "boolean not null default true")
+    private boolean emailVerified = false;
+
     public User() {
         this.role = Role.COMMUNITY_MEMBER;
         this.dateRegistered = LocalDateTime.now();
@@ -56,6 +63,9 @@ public class User {
 
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
+
+    public boolean isEmailVerified() { return emailVerified; }
+    public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
 
     public LocalDateTime getDateRegistered() { return dateRegistered; }
     public void setDateRegistered(LocalDateTime dateRegistered) { this.dateRegistered = dateRegistered; }

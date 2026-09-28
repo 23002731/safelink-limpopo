@@ -9,6 +9,7 @@ package com.safelink.safelink_limpopo.dto;
  * @author matha
  */
 
+import com.safelink.safelink_limpopo.validation.StrongPassword;
 import jakarta.validation.constraints.*;
 public class RegisterRequest {
     @NotBlank(message = "Username is required")
@@ -20,7 +21,7 @@ public class RegisterRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 8, message = "Password must be at least 8 characters")
+    @StrongPassword   // the shared password rule (see PasswordRules)
     private String password;
 
     public String getUsername() { return username; }
