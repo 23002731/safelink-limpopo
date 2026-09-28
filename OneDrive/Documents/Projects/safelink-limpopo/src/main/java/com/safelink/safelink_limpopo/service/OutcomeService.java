@@ -2,6 +2,7 @@ package com.safelink.safelink_limpopo.service;
 
 import com.safelink.safelink_limpopo.dto.RequestSummary;
 import com.safelink.safelink_limpopo.dto.StatusUpdateResponse;
+import com.safelink.safelink_limpopo.entity.AuditAction;
 import com.safelink.safelink_limpopo.entity.ConfirmationRequest;
 import com.safelink.safelink_limpopo.entity.Incident;
 import com.safelink.safelink_limpopo.entity.IncidentStatus;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -40,29 +42,67 @@ public class OutcomeService {
     @Autowired private MissingPersonCaseRepository missingPersonRepository;
     @Autowired private StatusUpdateRepository updateRepository;
     @Autowired private ConfirmationRequestRepository requestRepository;
+    @Autowired private AuditService auditService;
 
     // ---------- Moderator: change the status ----------
 
-    /** Sets any incident status, writes the timeline line and closes the open requests of the case. */
+    /** Sets any incident status (the older status button, Verify, Reject). Written to the timeline and the audit log. */
     @Transactional
     public Incident changeIncident(Long id, IncidentStatus status, String note, User by) {
+        return changeIncident(id, status, note, by, AuditAction.STATUS_CHANGED);
+    }
+
+    // The real work. auditAction says which kind of audit row to write (a plain status change or an outcome).
+    private Incident changeIncident(Long id, IncidentStatus status, String note, User by, AuditAction auditAction) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Incident not found"));
+
+        // A moderator must not approve or turn down their OWN report. This rule is here (not in a
+        // controller) so that EVERY way of changing a status obeys it: the dashboard, the older
+        // status endpoint and the Verify button on the map.
+        boolean verifyOrReject = status == IncidentStatus.VERIFIED || status == IncidentStatus.REJECTED;
+        if (verifyOrReject && incident.getReportedBy() != null && incident.getReportedBy().getId().equals(by.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "You cannot verify or reject your own report. Another moderator must do it.");
+        }
+
+        IncidentStatus oldStatus = incident.getStatus();
         incident.setStatus(status);
+        if (status == IncidentStatus.VERIFIED && incident.getVerifiedAt() == null) {
+            incident.setVerifiedAt(LocalDateTime.now());   // for "average time to verification"
+        }
+        if (status == IncidentStatus.REJECTED) {
+            incident.setRejectionReason(clean(note));
+        }
         incidentRepository.save(incident);
         recordChange(INCIDENT, id, status.name(), note, by);
+        auditService.log(by, auditAction, INCIDENT, id, describe(oldStatus.name(), status.name(), note));
         return incident;
     }
 
-    /** Sets any missing person status, writes the timeline line and closes the open requests of the case. */
+    /** Sets any missing person status. Written to the timeline and the audit log. */
     @Transactional
     public MissingPersonCase changeMissingPerson(Long id, MissingPersonStatus status, String note, User by) {
+        return changeMissingPerson(id, status, note, by, AuditAction.STATUS_CHANGED);
+    }
+
+    private MissingPersonCase changeMissingPerson(Long id, MissingPersonStatus status, String note, User by,
+                                                  AuditAction auditAction) {
         MissingPersonCase found = missingPersonRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Case not found"));
+        MissingPersonStatus oldStatus = found.getStatus();
         found.setStatus(status);
         missingPersonRepository.save(found);
         recordChange(MISSING_PERSON, id, status.name(), note, by);
+        auditService.log(by, auditAction, MISSING_PERSON, id, describe(oldStatus.name(), status.name(), note));
         return found;
+    }
+
+    // "PENDING -> VERIFIED" or "PENDING -> REJECTED: Duplicate report" (the note is cut short)
+    private String describe(String oldStatus, String newStatus, String note) {
+        String text = oldStatus + " -> " + newStatus;
+        String cleanNote = clean(note);
+        return cleanNote == null ? text : text + ": " + AuditService.shorten(cleanNote, 150);
     }
 
     /** The "outcome" button for incidents: only IN_PROGRESS or RESOLVED, and a note is required. */
@@ -76,7 +116,7 @@ public class OutcomeService {
         if (cleanNote == null) {
             throw bad("Please write a short note, for example \"Help received\" or \"Police responded\"");
         }
-        return changeIncident(id, status, cleanNote, by);
+        return changeIncident(id, status, cleanNote, by, AuditAction.OUTCOME_SET);
     }
 
     /** The "outcome" button for missing persons: only FOUND_SAFE or CLOSED. CLOSED needs a reason. */
@@ -90,7 +130,7 @@ public class OutcomeService {
         if (status == MissingPersonStatus.CLOSED && cleanNote == null) {
             throw bad("Please give a short reason for closing the case");
         }
-        return changeMissingPerson(id, status, cleanNote, by);
+        return changeMissingPerson(id, status, cleanNote, by, AuditAction.OUTCOME_SET);
     }
 
     // ---------- Ordinary user: only a request ----------

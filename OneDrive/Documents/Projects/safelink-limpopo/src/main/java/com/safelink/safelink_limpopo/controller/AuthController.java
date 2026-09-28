@@ -25,6 +25,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -105,6 +106,18 @@ public class AuthController {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
             );
+        } catch (DisabledException e) {
+            // The account was deactivated by an administrator. Spring checks this BEFORE the password,
+            // so we only say so when the password is right (otherwise the answer would tell anyone
+            // that this username exists and is switched off).
+            User user = userRepository.findByUsername(request.getUsername()).orElse(null);
+            if (user != null && passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+                Map<String, String> error = body("error",
+                        "This account has been deactivated. Please contact an administrator.");
+                error.put("code", "ACCOUNT_DEACTIVATED");
+                return ResponseEntity.status(403).body(error);
+            }
+            return ResponseEntity.status(401).body(body("error", "Invalid username or password"));
         } catch (Exception e) {
             return ResponseEntity.status(401).body(body("error", "Invalid username or password"));
         }

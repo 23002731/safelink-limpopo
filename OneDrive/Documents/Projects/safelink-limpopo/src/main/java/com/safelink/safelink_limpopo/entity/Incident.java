@@ -42,6 +42,19 @@ public class Incident {
     @JoinColumn(name = "reported_by_id")
     private User reportedBy;
 
+    // Moderator dashboard. All three are NULLABLE (old rows have none).
+    // The moderator this incident is assigned to
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_to_id")
+    private User assignedTo;
+
+    // When it was verified (used for "average time from report to verification")
+    private LocalDateTime verifiedAt;
+
+    // Why it was rejected (a moderator must give a short reason)
+    @Column(length = 300)
+    private String rejectionReason;
+
     // Constructors
     public Incident() {
         this.dateTimeReported = LocalDateTime.now();
@@ -107,6 +120,15 @@ public class Incident {
     public void setStatus(IncidentStatus status) {
         this.status = status;
     }
+
+    public User getAssignedTo() { return assignedTo; }
+    public void setAssignedTo(User assignedTo) { this.assignedTo = assignedTo; }
+
+    public LocalDateTime getVerifiedAt() { return verifiedAt; }
+    public void setVerifiedAt(LocalDateTime verifiedAt) { this.verifiedAt = verifiedAt; }
+
+    public String getRejectionReason() { return rejectionReason; }
+    public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
 
     public User getReportedBy() { return reportedBy; }
     public void setReportedBy(User reportedBy) { this.reportedBy = reportedBy; }

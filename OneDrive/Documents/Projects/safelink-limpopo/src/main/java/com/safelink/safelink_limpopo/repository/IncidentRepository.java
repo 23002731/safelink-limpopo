@@ -16,6 +16,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -23,6 +24,13 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
 
     // The incidents one user reported, newest first ("My reports")
     List<Incident> findByReportedByOrderByDateTimeReportedDesc(User reportedBy);
+
+    // Moderator dashboard
+    List<Incident> findByStatusOrderByDateTimeReportedAsc(IncidentStatus status);   // the queue, oldest first
+
+    List<Incident> findByVerifiedAtIsNotNull();                                     // for "average time to verify"
+
+    long countByIncidentTypeAndStatusIn(IncidentType incidentType, Collection<IncidentStatus> statuses);
 
     // For the statistics
     long countByIncidentType(IncidentType incidentType);

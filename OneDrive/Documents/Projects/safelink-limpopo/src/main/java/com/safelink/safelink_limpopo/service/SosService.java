@@ -1,6 +1,7 @@
 package com.safelink.safelink_limpopo.service;
 
 import com.safelink.safelink_limpopo.dto.NotifyResponse;
+import com.safelink.safelink_limpopo.entity.AuditAction;
 import com.safelink.safelink_limpopo.entity.SosEvent;
 import com.safelink.safelink_limpopo.entity.TrustedContact;
 import com.safelink.safelink_limpopo.entity.User;
@@ -43,6 +44,9 @@ public class SosService {
     @Autowired
     private EmailService emailService;
 
+    @Autowired
+    private AuditService auditService;
+
     // How many SOS one user may send per hour (app.sos.max-per-hour in application.properties)
     @Value("${app.sos.max-per-hour:3}")
     private int maxPerHour;
@@ -79,7 +83,11 @@ public class SosService {
         }
 
         // Keep a record (time, how many were emailed, and the location only if it was shared)
-        sosEventRepository.save(new SosEvent(user, now, result.emailed().size(), latitude, longitude));
+        SosEvent saved = sosEventRepository.save(new SosEvent(user, now, result.emailed().size(), latitude, longitude));
+
+        // Audit trail: only a count and yes/no. No contact details and no coordinates go into the log.
+        auditService.log(user, AuditAction.SOS_SENT, "SOS", saved.getId(),
+                "Emailed " + result.emailed().size() + " contact(s); location " + (withLocation ? "shared" : "not shared"));
         return result;
     }
 

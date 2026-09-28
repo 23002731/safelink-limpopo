@@ -35,6 +35,9 @@ public class CustomUserDetailsService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
+                // A deactivated account is "disabled": Spring Security refuses its login and (see JwtAuthFilter)
+                // its old tokens. The flag is read from the database on every request.
+                .disabled(!user.isActive())
                 .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())))
                 .build();
     }

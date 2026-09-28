@@ -44,6 +44,12 @@ public class User {
     @Column(name = "email_verified", nullable = false, columnDefinition = "boolean not null default true")
     private boolean emailVerified = false;
 
+    // Is the account switched on? An administrator can deactivate an account (it cannot log in, and
+    // its old login tokens stop working). Same trick as emailVerified: the database default is TRUE,
+    // so every EXISTING user stays active when Hibernate adds this column to the app_users table.
+    @Column(name = "active", nullable = false, columnDefinition = "boolean not null default true")
+    private boolean active = true;
+
     public User() {
         this.role = Role.COMMUNITY_MEMBER;
         this.dateRegistered = LocalDateTime.now();
@@ -63,6 +69,9 @@ public class User {
 
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
+
+    public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
 
     public boolean isEmailVerified() { return emailVerified; }
     public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
