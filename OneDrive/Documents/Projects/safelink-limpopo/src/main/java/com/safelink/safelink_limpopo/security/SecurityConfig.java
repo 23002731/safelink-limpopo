@@ -78,6 +78,8 @@ public CorsConfigurationSource corsConfigurationSource() {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
+                // A trusted contact removes themselves from the link in their email (no account, no login)
+                .requestMatchers(HttpMethod.POST, "/api/contacts/remove-me").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/incidents/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/missing-persons/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/incidents", "/api/missing-persons").authenticated()

@@ -4,7 +4,7 @@ Community safety and incident response API for Limpopo, South Africa.
 Spring Boot 4.1.1, Java 21, PostgreSQL 16 + PostGIS, Spring Security + JWT.
 
 > This README is being written in stages. The full setup guide, endpoint list and
-> architecture section come later. For now it covers the account emails.
+> architecture section come later. For now it covers the account emails and trusted contacts / SOS.
 
 ## Accounts, passwords and email
 
@@ -39,6 +39,64 @@ An email verification link is valid for **24 hours**, a reset link for **30 minu
 | POST | `/api/auth/login` | Log in (verified users only) |
 | POST | `/api/auth/forgot-password` | Ask for a reset link (`{"email": "..."}`) |
 | POST | `/api/auth/reset-password` | Choose a new password |
+
+## Trusted contacts and SOS
+
+**Safety rule:** SOS emails the user's **trusted contacts only**. It never contacts the police or an
+ambulance, and no message or screen says that help is "on the way". Every SOS screen shows
+"Also call 10111 or 112".
+
+### Trusted contacts
+A logged-in user can have up to **5** contacts: name, relationship (partner, parent, sibling, friend,
+neighbour, other), South African cell number and email. Cell numbers are checked by
+`validation/PhoneRules.java` (for example `082 123 4567` or `+27 82 123 4567`) and stored as `+27821234567`.
+
+Every `/api/contacts` endpoint only works on the contacts of the logged-in user. A contact is always
+looked up together with its owner, so another user's contact answers `404 Not found`.
+
+When a contact is added, they get an email "*name* added you as a trusted contact on SafeLink Limpopo"
+with a link that removes them (`/remove-contact?token=...`). Like the other tokens, only the
+**SHA-256 hash** of the link secret is stored (`trusted_contacts.remove_token_hash`).
+
+### SOS
+`POST /api/sos` with `{"latitude": ..., "longitude": ..., "message": "..."}` (all optional; latitude and
+longitude go together). The backend emails **every** trusted contact: who sent it, the time, the message
+and, if a location was shared, a `https://www.google.com/maps?q=lat,lng` link. The answer lists who was
+emailed and who could not be reached, so the user is told clearly. If no contact could be emailed the
+answer is an error (`502`).
+
+* A user can send **3 SOS per hour** (`app.sos.max-per-hour`); more answers `429`.
+* Each SOS is recorded in `sos_events` (user, time, how many were emailed, and the location only if it was shared).
+  The message is not stored.
+* Deleting the SOS history removes the records and their locations. The last hour's records are kept
+  (without location) because the hourly limit needs them, otherwise deleting the history would switch the limit off.
+
+### Share my location
+`POST /api/share-location` with `{"latitude", "longitude", "contactIds": [...]}` emails a map link once
+to the chosen contacts. It is one message: no tracking, and the location is **not stored**.
+
+### Free fallbacks (SMS and WhatsApp)
+For each contact the frontend also offers **Send by SMS** (`sms:` link) and **Send by WhatsApp**
+(`https://wa.me/<number>?text=...`) buttons with the message and map link already filled in. The user
+taps send in their own phone app. **Future work:** sending SMS automatically needs a paid SMS gateway
+(for example Twilio or Clickatell), so it is not included.
+
+### Trusted contacts and SOS endpoints
+
+| Method | URL | Purpose |
+|--------|-----|---------|
+| GET | `/api/contacts` | My contacts |
+| POST | `/api/contacts` | Add a contact (max 5) and email them |
+| GET / PUT / DELETE | `/api/contacts/{id}` | Read, change or delete one of my contacts |
+| POST | `/api/contacts/remove-me?token=...` | Public: the contact removes themselves from their email link |
+| POST | `/api/sos` | Send SOS to my trusted contacts |
+| GET | `/api/sos` | My SOS history |
+| DELETE | `/api/sos` | Delete my SOS history |
+| POST | `/api/share-location` | One-time location email to chosen contacts |
+
+### Development without email
+If `MAIL_HOST` is not set (see below) these emails are not sent: a `DEV ONLY - would be emailed to ...`
+line is written to the log instead, and the SOS is treated as sent.
 
 ## Email settings
 

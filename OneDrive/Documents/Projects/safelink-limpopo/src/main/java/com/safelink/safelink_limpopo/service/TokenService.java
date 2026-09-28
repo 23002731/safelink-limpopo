@@ -43,9 +43,7 @@ public class TokenService {
         // Older unused links of the same kind stop working
         tokenRepository.deleteByUserAndPurposeAndUsedFalse(user, purpose);
 
-        byte[] bytes = new byte[32];
-        RANDOM.nextBytes(bytes);
-        String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String rawToken = newRawToken();
 
         Duration validFor = (purpose == TokenPurpose.EMAIL_VERIFICATION) ? VERIFY_VALID_FOR : RESET_VALID_FOR;
         tokenRepository.save(new AuthToken(user, hash(rawToken), purpose, LocalDateTime.now().plus(validFor)));
@@ -67,6 +65,13 @@ public class TokenService {
     public void markUsed(AuthToken token) {
         token.setUsed(true);
         tokenRepository.save(token);
+    }
+
+    /** A new unguessable token: 32 random bytes written as text. (Also used for the contact "remove me" link.) */
+    public static String newRawToken() {
+        byte[] bytes = new byte[32];
+        RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     /** SHA-256 of the token, as 64 hex characters. */
