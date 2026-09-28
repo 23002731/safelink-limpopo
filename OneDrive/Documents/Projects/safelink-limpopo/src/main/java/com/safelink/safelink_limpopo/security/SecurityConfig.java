@@ -80,6 +80,10 @@ public CorsConfigurationSource corsConfigurationSource() {
                 .requestMatchers("/api/auth/**").permitAll()
                 // A trusted contact removes themselves from the link in their email (no account, no login)
                 .requestMatchers(HttpMethod.POST, "/api/contacts/remove-me").permitAll()
+                // "My reports" needs a login. This rule must stay ABOVE the public GET rules below.
+                .requestMatchers(HttpMethod.GET, "/api/incidents/mine", "/api/missing-persons/mine").authenticated()
+                // The statistics are public (numbers only)
+                .requestMatchers(HttpMethod.GET, "/api/stats").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/incidents/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/missing-persons/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/incidents", "/api/missing-persons").authenticated()

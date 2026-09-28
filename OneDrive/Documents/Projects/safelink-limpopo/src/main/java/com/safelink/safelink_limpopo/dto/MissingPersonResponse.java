@@ -33,7 +33,8 @@ public class MissingPersonResponse {
         this.description = c.getDescription();
         this.lastSeenPlace = c.getLastSeenPlace();
         this.lastSeenDateTime = c.getLastSeenDateTime();
-        this.status = c.getStatus();
+        // FOUND_DECEASED is never shown publicly: it is sent as CLOSED (the page says "Case closed")
+        this.status = c.getStatus() == MissingPersonStatus.FOUND_DECEASED ? MissingPersonStatus.CLOSED : c.getStatus();
         this.dateReported = c.getDateReported();
         if (c.getLastSeenLocation() != null) {
             this.lastSeenLatitude = c.getLastSeenLocation().getY();

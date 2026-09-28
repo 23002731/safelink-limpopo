@@ -36,6 +36,12 @@ public class Incident {
     @Column(nullable = false)
     private IncidentStatus status;
 
+    // Who reported it. NULLABLE on purpose: rows saved before this column existed have no reporter
+    // (ddl-auto=update cannot add a NOT NULL column to a table with rows). It is never sent to the public.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reported_by_id")
+    private User reportedBy;
+
     // Constructors
     public Incident() {
         this.dateTimeReported = LocalDateTime.now();
@@ -101,4 +107,7 @@ public class Incident {
     public void setStatus(IncidentStatus status) {
         this.status = status;
     }
+
+    public User getReportedBy() { return reportedBy; }
+    public void setReportedBy(User reportedBy) { this.reportedBy = reportedBy; }
 }

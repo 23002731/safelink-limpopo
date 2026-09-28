@@ -50,6 +50,11 @@ public class MissingPersonCase {
     @Column(nullable = false)
     private LocalDateTime dateReported;
 
+    // Who reported the case. NULLABLE on purpose (old rows have none). It is never sent to the public.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reported_by_id")
+    private User reportedBy;
+
     public MissingPersonCase() {
         this.status = MissingPersonStatus.MISSING;
         this.dateReported = LocalDateTime.now();
@@ -89,5 +94,8 @@ public class MissingPersonCase {
 
     public LocalDateTime getDateReported() { return dateReported; }
     public void setDateReported(LocalDateTime dateReported) { this.dateReported = dateReported; }
+
+    public User getReportedBy() { return reportedBy; }
+    public void setReportedBy(User reportedBy) { this.reportedBy = reportedBy; }
     
 }
