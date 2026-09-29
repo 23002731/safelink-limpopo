@@ -175,9 +175,12 @@ is used (see `src/main/resources/application.properties`). No real password or s
 | `CORS_ORIGINS` | Websites allowed to call the API, separated by commas, e.g. `https://my-app.netlify.app,http://localhost:5173` | `http://localhost:5173` |
 | `APP_BASE_URL` | Address of the frontend, used in email links | `http://localhost:5173` |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Email (see "Email settings" above). Without `MAIL_HOST` no email is sent | empty |
-| `DDL_AUTO` | Hibernate `ddl-auto` value | `update` |
+| `DDL_AUTO` | Hibernate `ddl-auto` value. **Set to `validate` on Render** (see below) | `update` |
 | `PORT` | Port the server listens on (hosts set this for you) | `8080` |
 | `SAFELINK_DEV_SHOW_LINKS` | Development only: `true` writes the email links to the log when there is no mail server. **Keep it `false` when deployed**, a link contains a secret token | `false` |
+| `HIKARI_MINIMUM_IDLE` | HikariCP connections kept open at rest (see "Startup speed on Render" below) | `1` |
+| `HIKARI_MAXIMUM_POOL_SIZE` | HikariCP max pool size | `5` |
+| `HIKARI_CONNECTION_TIMEOUT` | HikariCP connection-acquire timeout in ms | `10000` |
 
 Local development: set `DB_PASSWORD` to your own PostgreSQL password before running or testing
 (PowerShell: `$env:DB_PASSWORD = "your-password"`, or set it in Windows environment variables).
@@ -192,6 +195,22 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 ### `ddl-auto=update` is for demo only
 With `DDL_AUTO=update` Hibernate creates and changes the tables by itself when the app starts. That is handy
 for a demo, but a real system should use reviewed database migrations (for example Flyway) and `DDL_AUTO=validate`.
+
+### Startup speed on Render
+Render's free tier fails a deploy if the app doesn't open its port quickly enough. Two settings matter here,
+and both already default to values that keep local development working as before while a slow host can
+override them:
+
+* **`DDL_AUTO=validate`** — once the schema in the hosted database is correct, set the `DDL_AUTO` environment
+  variable to `validate` on Render. `update` makes Hibernate compare *and alter* every table over the network
+  on each boot, which is slow against a hosted database (e.g. Neon); `validate` only checks the schema matches,
+  with no alter statements, and is much faster. Local development is unaffected: it keeps defaulting to
+  `update` unless you set `DDL_AUTO` yourself.
+* **HikariCP pool size** — the connection pool defaults to opening only 1 idle connection at startup
+  (`HIKARI_MINIMUM_IDLE`, default `1`) instead of Hikari's normal default of one-per-`maximum-pool-size`, so
+  the app isn't waiting on a burst of connections to a possibly cold-starting free-tier database before it
+  can report itself as up. Raise `HIKARI_MINIMUM_IDLE` / `HIKARI_MAXIMUM_POOL_SIZE` if the app later needs more
+  concurrent database traffic than a small demo does.
 
 ### Docker and health check
 ```
